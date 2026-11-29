@@ -27,11 +27,23 @@ Before beginning my doctoral studies, I studied Mechanical Engineering at [Zheji
 
 # 📖 News
 
+- **2026.11:** **FlexWAM** was released on arXiv.
 - **2026.09:** **HINT** was released on arXiv.
 - **2026.08:** **Spatiotemporal Agility** was released on arXiv.
 - **2026.06:** **Flow6D** was accepted in *IEEE Robotics and Automation Letters*.
 
 # 📝 Publications
+
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">arXiv 2026</div><img src='images/flexwam.png' alt="FlexWAM architecture" width="100%"></div></div>
+<div class='paper-box-text' markdown="1">
+
+[FlexWAM: Learning Flexible Visual Routing for World Action Models](https://arxiv.org/abs/2611.30024)
+
+Mingyu Mei, Haojie Xu, **Zibo Dai**, Hongjie Fang, Shirun Tang, Zhengrui Lv, Yang Liu, Guang Chen, Xinyue Zhao, Huiliang Shen, Zaixing He
+
+*arXiv, 2026* · [**Paper**](https://arxiv.org/abs/2611.30024) · [**Project**](https://flexwam.github.io/)
+</div>
+</div>
 
 <div class='paper-box'><div class='paper-box-image'><div><div class="badge">arXiv 2026</div><img src='images/HINT.png' alt="HINT architecture" width="100%"></div></div>
 <div class='paper-box-text' markdown="1">
