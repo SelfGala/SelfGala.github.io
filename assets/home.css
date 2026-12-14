@@ -107,7 +107,7 @@ svg {width: 1em; height: 1em; vertical-align: -.15em; fill: none; stroke: curren
 .glass-monogram {backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px)}
 .glass-monogram canvas {width: 100%; height: 100%; transition: transform .3s var(--ease)}
 .glass-monogram:hover canvas {transform: scale(1.09)}
-.glass-monogram:not(.ready) {background: center/100% url("../images/icons/mobius.svg") no-repeat}
+.glass-monogram:not(.ready) {background: center/100% url("../images/icons/mobius-v2.svg") no-repeat}
 .glass-nav, .filters {display: flex; padding: 4px}
 .glass-nav a, .filters button {
   position: relative;
