@@ -211,7 +211,7 @@ time, .date {font: var(--mono); color: var(--muted); white-space: nowrap}
 .authors strong {white-space: nowrap}
 .authors strong::before {
   content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px;
-  border-radius: 50%; background: center/cover url("../images/android-chrome-192x192.png");
+  border-radius: 50%; background: center/cover url("../images/author-avatar.png");
 }
 .author-line {position: relative}
 .author-line.collapsible {padding-right: 26px}
