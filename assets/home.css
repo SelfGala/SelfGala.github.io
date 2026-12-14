@@ -1,0 +1,405 @@
+/* Academic layout adapted from https://github.com/w-r-s/w-r-s.github.io */
+@font-face {
+  font-family: Outfit;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/outfit-latin.woff2") format("woff2");
+}
+:root {
+  color-scheme: light;
+  --page: #fff;
+  --ink: #181818;
+  --text: #565656;
+  --muted: #686865;
+  --link: #174b78;
+  --hover: #092e51;
+  --glass: #ffffff3d;
+  --line: #1e1e1e1a;
+  --surface: #fff;
+  --edge: 32px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --mono: 12px/1.5 ui-monospace, Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #101010;
+  --ink: #f3f3f2;
+  --text: #c0c0c0;
+  --muted: #b5b5b5;
+  --link: #95cbff;
+  --hover: #d0e8ff;
+  --glass: #1c1e2159;
+  --line: #ffffff26;
+  --surface: #222;
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+html {scroll-behavior: smooth}
+body {
+  isolation: isolate;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.7 Outfit, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .3s, color .3s;
+}
+main {
+  width: min(800px, 100% - 2 * var(--edge));
+  margin: auto;
+  padding-top: clamp(94px, 11vh, 112px);
+}
+section, h2, article {scroll-margin-top: 104px}
+section {position: relative; margin-bottom: 44px}
+.legacy-anchor {position: absolute; top: 0}
+#about, #about-me {scroll-margin-top: 160px}
+h1, h2, h3, p, ul, ol {margin: 0; padding: 0}
+h1, h2 {font-weight: 400; letter-spacing: -.035em; line-height: 1.2}
+h1 {font-size: clamp(34px, 4.6vw, 40px); line-height: 1.16}
+h2 {font-size: 30px}
+h3 {font-weight: 600; font-size: 17px; line-height: 1.4; letter-spacing: -.02em}
+ul, ol {list-style: none}
+strong {color: var(--ink); font-weight: 600}
+a {
+  color: var(--link);
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset: .18em;
+  transition: color .18s, text-decoration-color .18s;
+}
+a:hover, a:focus-visible {color: var(--hover); text-decoration-color: currentColor}
+button {background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer}
+button:active {scale: .97}
+:focus-visible {outline: 2px solid var(--link); outline-offset: 3px}
+svg {width: 1em; height: 1em; vertical-align: -.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round}
+.symbols {position: absolute; width: 0; height: 0}
+#whale-water {position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none}
+
+/* Navigation and translucent controls */
+.glass {
+  position: relative;
+  background: linear-gradient(155deg, #ffffff20, transparent 55%, #6888a509), #ffffff38;
+  border: 1px solid #ffffffad;
+  border-radius: 99px;
+  box-shadow: inset 0 -1px 2px #28456612, 0 0 0 1px #172e461a, 0 3px 9px #1524370e;
+  backdrop-filter: blur(7px) saturate(155%);
+  -webkit-backdrop-filter: blur(7px) saturate(155%);
+}
+[data-theme="dark"] .glass {
+  background-color: #080b105c;
+  border-color: #ffffff30;
+  box-shadow: inset 0 1px 1px #ffffff24, inset 0 -1px 1px #ffffff14, 0 3px 8px #0002;
+}
+.reading-progress {
+  position: fixed; inset: 0 0 auto; z-index: 90; height: 2px; pointer-events: none;
+  transform: scaleX(0); transform-origin: left; background: var(--ink);
+}
+.glass-header {
+  position: fixed; inset: 16px var(--edge) auto; z-index: 80;
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 860px; margin-inline: auto; gap: 8px; pointer-events: none;
+}
+.glass-header > * {pointer-events: auto}
+.glass-monogram, .theme-toggle, .back-top {
+  flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; color: var(--ink); border-radius: 50%;
+}
+.glass-monogram {backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px)}
+.glass-monogram canvas {width: 100%; height: 100%; transition: transform .3s var(--ease)}
+.glass-monogram:hover canvas {transform: scale(1.09)}
+.glass-monogram:not(.ready) {background: center/100% url("../images/icons/mobius.svg") no-repeat}
+.glass-nav, .filters {display: flex; padding: 4px}
+.glass-nav a, .filters button {
+  position: relative;
+  display: grid; place-items: center; min-height: 36px; padding-inline: 18px;
+  font-size: 13px; font-weight: 500; color: var(--ink); text-decoration: none;
+  border-radius: 99px; white-space: nowrap;
+}
+.glass-nav a[aria-current], .filters button[aria-pressed="true"] {font-weight: 600; color: var(--ink)}
+.indicator, .filters button[aria-pressed="true"] {
+  background: linear-gradient(145deg, #e2eaf199, #b6cbdd45);
+  box-shadow: inset 0 1px 1px white, inset 0 -1px 1px #405c7214, 0 1px 3px #14243514;
+}
+[data-theme="dark"] :is(.indicator, .filters button[aria-pressed="true"]) {
+  background: #ffffff24; box-shadow: inset 0 1px 1px #ffffff47, 0 2px 4px #0002;
+}
+.indicator {position: absolute; top: 4px; left: 0; height: 36px; border-radius: 99px; pointer-events: none}
+.indicator.ready {transition: transform .32s var(--ease), width .32s var(--ease)}
+.theme-toggle svg {width: 19px; height: 19px; grid-area: 1/1; transition: transform .35s var(--ease), opacity .2s}
+html:not([data-theme="dark"]) .sun, [data-theme="dark"] .moon {opacity: 0; transform: rotate(60deg) scale(.5)}
+.back-top {position: fixed; bottom: 28px; right: 28px; z-index: 10; font-size: 20px}
+.back-top:hover {translate: 0 -3px}
+
+/* Profile */
+.profile {display: grid; grid-template-columns: 31% minmax(0, 1fr); gap: 7%; align-items: start; margin-bottom: 42px}
+.portrait {position: relative}
+.portrait > img {display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 21px}
+.dock {
+  position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%);
+  display: flex; width: min(168px, 90%); padding: 4px 7px;
+  background: linear-gradient(125deg,#ffffff3b,#ffffff0d 55%,#ffffff26), #11182061;
+  border: 1px solid #ffffff70; border-radius: 40px; color: #fff;
+  box-shadow: inset 0 1px 1px #ffffff61, inset 0 -1px 2px #ffffff40, 0 5px 14px #0002;
+  backdrop-filter: blur(13px) saturate(155%);
+  -webkit-backdrop-filter: blur(13px) saturate(155%);
+}
+.dock a {
+  position: relative; display: grid; place-items: center; flex: 1;
+  color: inherit; height: 38px; border-radius: 40px; font-size: 19px;
+  transition: background .2s, transform .25s var(--ease);
+}
+.dock svg {filter: drop-shadow(0 1px 2px #0003)}
+.dock a:is(:hover,:focus-visible) {background: #ffffff38; transform: translateY(-2px)}
+.dock a::after {
+  content: attr(data-hint);
+  position: absolute; bottom: calc(100% + 13px); left: 50%; transform: translate(-50%, 4px);
+  padding: 5px 11px; background: #161616e6; color: #fff;
+  border-radius: 8px; white-space: nowrap; font-size: 12px;
+  opacity: 0; pointer-events: none; transition: .2s;
+}
+.dock a:is(:hover,:focus-visible)::after {opacity: 1; transform: translate(-50%, 0)}
+.profile-meta {display: grid; justify-items: center; gap: 2px; margin-top: 12px; font-size: 13px; color: var(--muted)}
+.profile-meta svg {margin-right: 4px}
+.names {display: flex; align-items: baseline; margin-bottom: 2px; gap: 0 16px}
+.names span {color: var(--text); font-size: 21px; font-weight: 500; letter-spacing: .055em}
+.copy-bio {width: 30px; height: 30px; margin-left: -16px; color: var(--muted)}
+.copy-bio:hover {color: var(--ink)}
+.biography p {margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--text)}
+.biography p img {height: 1em; width: auto; margin-right: 4px; vertical-align: -.14em}
+.biography p a:first-of-type span, .biography p a:has(.seal), .biography p a[href*="person.zju"] {white-space: nowrap}
+@media (min-width: 380px) {
+  .biography p a:has(img) {white-space: nowrap}
+}
+.seal {border-radius: 50%; background-color: #fff}
+@keyframes arrive {from {opacity: 0; transform: translateY(12px)} to {opacity: 1; transform: none}}
+.profile aside, .names, .biography p {animation: arrive .62s var(--ease) backwards}
+.biography p {animation-delay: .08s}
+.biography p + p {animation-delay: .16s}
+.biography p:last-child {animation-delay: .24s}
+
+/* News and publication list */
+.updates, .history {margin-top: 9px}
+.updates li, .history li, .paper {
+  display: grid; position: relative; isolation: isolate;
+  border-bottom: 1px solid var(--line);
+}
+.updates li {grid-template-columns: 102px 1fr; align-items: baseline; padding: 9px 0; color: var(--text); line-height: 1.62}
+.updates strong {font-weight: 550}
+time, .date {font: var(--mono); color: var(--muted); white-space: nowrap}
+.section-line, .entry-heading {display: flex; align-items: baseline; justify-content: space-between; gap: 12px}
+.section-line > a {font-size: 13px; white-space: nowrap}
+.section-line svg {width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px}
+.filters {width: fit-content; max-width: 100%; margin: 16px 0 3px; gap: 3px}
+.filters button {color: var(--text); padding-inline: 14px; transition: background .2s, color .2s}
+.filters button:hover, .glass-nav a:hover {color: var(--hover); background-color: #7395ad12}
+.paper {grid-template-columns: 23% minmax(0, 1fr); gap: 22px; padding: 17px 0; color: var(--text); font-size: 14px; line-height: 1.6}
+.paper h3 {color: var(--ink)}
+.paper h3 a {
+  color: inherit; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size .24s var(--ease);
+}
+.paper h3 a:is(:hover,:focus-visible) {background-size: 100% 1px}
+.venue {
+  display: inline-block; margin-left: 3px; vertical-align: 2px; padding: 2px 8px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--glass);
+  color: var(--text); font-size: 11px; line-height: 1.35; font-weight: 600; letter-spacing: 0; white-space: nowrap;
+}
+.venue.accepted {background: var(--ink); color: var(--page); border-color: transparent}
+.authors {font-size: 13px; color: var(--muted); margin: 4px 0; line-height: 1.55}
+.authors strong {white-space: nowrap}
+.authors strong::before {
+  content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px;
+  border-radius: 50%; background: center/cover url("../images/android-chrome-192x192.png");
+}
+.author-line {position: relative}
+.author-line.collapsible {padding-right: 26px}
+.author-line.collapsed .authors {overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+.author-line button {display: grid; place-items: center; position: absolute; height: 30px; width: 30px; right: -4px; top: -5px; color: var(--link)}
+.author-line button::before {content: ""; border: 5px solid transparent; border-right: none; border-left: 7px solid}
+.author-line button[aria-expanded="true"]::before {transform: rotate(90deg)}
+.resources {display: flex; align-items: baseline; margin-bottom: 9px}
+.resources svg {margin-right: 4px}
+.resources a + a {margin-left: 17px; position: relative}
+.resources a + a::before {content: "/"; position: absolute; left: -11px; color: var(--muted)}
+.zoom-figure {
+  position: relative; display: block; align-self: start; width: 100%; aspect-ratio: 1.55;
+  background: #fff; border: 1px solid #0001; border-radius: 12px; overflow: hidden;
+}
+.zoom-figure img {width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; transition: transform .45s var(--ease)}
+.zoom-figure svg, #figure-view form button {
+  position: absolute; right: 6px; bottom: 6px; background: var(--surface); color: var(--ink);
+  width: 28px; height: 28px; padding: 6px; border-radius: 50%; box-shadow: 0 1px 6px #0002;
+}
+.zoom-figure svg {opacity: 0; transition: opacity .2s}
+.zoom-figure:is(:hover,:focus-visible) img {transform: scale(1.035)}
+.zoom-figure:is(:hover,:focus-visible) svg {opacity: 1}
+html:has(#figure-view[open]) {overflow: hidden}
+#figure-view {
+  padding: 12px; max-width: 94vw; border: 1px solid #fff8; border-radius: 18px;
+  background: var(--glass); backdrop-filter: blur(20px);
+}
+#figure-view::backdrop {background: #1117; backdrop-filter: blur(9px)}
+.figure-scroll {overflow: auto; max-height: 78vh; max-width: calc(94vw - 28px); border-radius: 9px; overscroll-behavior: contain}
+#figure-view .magnify {display: block; cursor: zoom-in; max-width: 100%; scale: 1}
+#figure-view img {display: block; max-width: 100%; max-height: 78vh}
+#figure-view .magnify[aria-pressed="true"] {cursor: zoom-out; width: max(1100px, 144vw); max-width: none}
+#figure-view .magnify[aria-pressed="true"] img {width: 100%; max-height: none}
+#figure-view form button {top: 12px; right: 12px; width: 36px; height: 36px; padding: 0; font-size: 24px; line-height: 1}
+#notice {
+  position: fixed; top: 74px; left: 50%; z-index: 100; translate: -50% 0; max-width: 90vw;
+  background: var(--ink); color: var(--page); border-radius: 12px; font-size: 14px;
+}
+#notice:not(:empty) {padding: 7px 16px}
+
+/* Research experience and education */
+.history li {grid-template-columns: 58px 1fr; gap: 20px; padding: 14px 0; align-items: center}
+.history li > img, .joint-logo {width: 54px; height: 54px; object-fit: contain; justify-self: center}
+#experience .history li {align-items: start}
+#experience .history li > img {margin-top: 3px}
+.joint-logo {display: flex; align-items: center; justify-content: center; gap: 2px}
+.joint-logo img {height: 58%; max-width: 60%}
+.history p {margin-top: 2px; line-height: 1.5}
+.history p span, .history p + p {font-size: 14px; line-height: 1.6; color: var(--text)}
+.history p span::before {content: "·"; margin: 0 8px 0 4px}
+
+/* Full-width contact landscape */
+footer {
+  isolation: isolate; position: relative; display: flex; flex-direction: column; justify-content: end;
+  align-items: center; text-align: center; padding: 104px 20px 68px;
+  min-height: clamp(400px, 35vw, 560px); color: #fff; background: #070709;
+}
+footer > img, footer::before {position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; object-position: 50% 37%}
+footer::before {content: ""; z-index: -1; background: linear-gradient(var(--page), transparent 46%), linear-gradient(transparent, #050f1e85 72%, #050f1e99)}
+footer h2 {font-size: clamp(34px, 4.6vw, 64px); font-weight: 650; text-shadow: 0 2px 14px #14284660}
+footer .contact {
+  display: flex; align-items: center; gap: 10px; margin: 20px 0 36px; padding: 10px 26px;
+  background-color: #08152738; color: #fff; text-decoration: none; font-weight: 550;
+  text-shadow: 0 1px 3px #0009; transition: transform .22s var(--ease), background-color .22s;
+}
+footer .contact:hover {transform: translateY(-2px); color: #fff; background-color: #08152766}
+footer p, footer small {font-size: 13px}
+footer p span {margin-left: 6px}
+footer a, footer a:hover, footer a:focus-visible {color: #fff; outline-color: #fff}
+
+/* Hover reflections follow the pointer, without intercepting clicks. */
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    --arrow: url("../images/icons/arrow-light.svg") 2 2, auto;
+    --hand: url("../images/icons/hand-light.svg") 10 2, pointer;
+  }
+  [data-theme="dark"] {
+    --arrow: url("../images/icons/arrow-dark.svg") 2 2, auto;
+    --hand: url("../images/icons/hand-dark.svg") 10 2, pointer;
+  }
+  body {cursor: var(--arrow)}
+  p, h1, h2, h3 {cursor: text}
+  a, button {cursor: var(--hand)}
+  .glass:hover::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: radial-gradient(85px circle at var(--x, 50%) var(--y, 50%), #fff 5%, #8fb5d4ab 42%, transparent);
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+  }
+  .updates li::before, .history li::before, .paper::before {
+    content: ""; position: absolute; inset: 2px -14px; z-index: -1;
+    opacity: 0; border-radius: 16px; transition: opacity .2s; pointer-events: none;
+    background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), #899db018, transparent), var(--glass);
+    box-shadow: inset 0 1px 1px #ffffff38, 0 3px 16px #00000008;
+    backdrop-filter: blur(5px);
+  }
+  .paper::before {border: 1px solid var(--line)}
+  :is(.updates li, .history li, .paper):is(:hover, :focus-within)::before {opacity: 1}
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-header .glass, .filters, .back-top {background: var(--surface)}
+}
+@media (max-width: 900px) {
+  :root {--edge: 24px}
+  .glass-header::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: 82px; z-index: -1; pointer-events: none;
+    background: linear-gradient(var(--page), color-mix(in srgb, var(--page) 86%, transparent) 60%, transparent);
+  }
+  .profile {grid-template-columns: 33% minmax(0, 1fr); gap: 5%}
+  .glass-nav {flex: 1; justify-content: space-between}
+  .glass-nav a {font-size: 12px; padding-inline: 11px}
+  .back-top {display: none}
+}
+@media (max-width: 700px) {
+  :root {--edge: 19px}
+  .glass-header {top: 10px; left: 12px; right: 12px}
+  main {padding-top: 74px}
+  .profile {display: flex; flex-direction: column; max-width: 520px; gap: 0; margin: 0 auto 28px}
+  .biography {display: contents}
+  .names {order: -1; width: 100%; justify-content: center; column-gap: 10px; margin-bottom: 14px}
+  h1 {font-size: clamp(23px, 7.5vw, 34px)}
+  .names span {font-size: clamp(15px, 4.5vw, 18px)}
+  .copy-bio {margin-left: -10px}
+  .profile aside {width: 100%; margin: 0 auto}
+  .portrait > img {width: clamp(176px, 49vw, 208px); margin: auto; border-radius: 18px}
+  .dock {position: relative; inset: auto; transform: none; margin: 10px auto 0; padding: 2px 5px; width: 188px; color: var(--ink); background: var(--glass)}
+  .dock a {height: 40px}
+  .dock svg {filter: none}
+  .profile-meta {margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center}
+  .biography p {margin-top: 9px; line-height: 1.53}
+  .entry-heading {flex-direction: column; gap: 3px}
+  .history p span {display: block; margin-left: 0}
+  .history p span::before {content: none}
+  .filters button {font-size: 12px; padding-inline: 10px}
+  .glass-nav a {padding-inline: 8px}
+}
+@media (max-width: 560px) {
+  .glass-header {gap: 4px; left: 6px; right: 6px}
+  .glass-nav a {padding-inline: 5px; font-size: 11px}
+  .theme-toggle, .glass-monogram {width: 36px; height: 36px}
+  section {margin-bottom: 32px}
+  h2 {font-size: 25px}
+  .updates li {grid-template-columns: 1fr; gap: 3px}
+  .paper {grid-template-columns: minmax(0, 1fr); gap: 10px}
+  .zoom-figure {width: min(100%, 340px); margin: 0 auto; aspect-ratio: 2}
+  .zoom-figure svg {opacity: 1}
+  .filters {width: 100%; justify-content: space-evenly}
+  .filters button {flex: 1; padding-inline: 4px}
+  .history li {grid-template-columns: 40px 1fr; gap: 13px; align-items: start}
+  .history li > img, .joint-logo {width: 40px; height: 40px}
+  .resources {margin-bottom: 5px}
+  .resources a {padding-block: 4px}
+  footer {min-height: 370px; padding-bottom: 50px}
+}
+@media (max-width: 370px) {
+  .glass-monogram {display: none}
+  .filters {display: grid; grid-template-columns: repeat(2, 1fr); border-radius: 24px}
+  .section-line {flex-wrap: wrap; gap: 2px 10px}
+  .section-line > a {font-size: 12px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {animation: none !important; transition: none !important; scroll-behavior: auto !important}
+}
+@media (forced-colors: active) {
+  #whale-water {display: none}
+  button[aria-pressed="true"], a[aria-current] {outline: 1px solid currentColor}
+}
+@media print {
+  :root, :root[data-theme="dark"] {--page: white; --ink: black; --text: #333; --muted: #444; --link: #12456b}
+  main {padding: 0; width: auto}
+  .glass-header, .filters, .back-top, #whale-water, footer, .reading-progress, .dock, .copy-bio, .author-line button {display: none}
+  .paper[hidden] {display: grid !important}
+  .author-line.collapsed .authors {overflow: visible; white-space: normal}
+  h2 {break-after: avoid}
+  article, li {break-inside: avoid}
+}
+
+.pointer-orbit,.pointer-wave {
+  position:fixed;top:0;left:0;z-index:1000;pointer-events:none;
+  border-radius:50%;box-sizing:border-box;color:var(--ink);
+  border:1px solid currentColor;box-shadow:0 0 0 1px color-mix(in srgb,var(--page) 40%,transparent);
+}
+.pointer-orbit {
+  width:24px;height:24px;margin:-12px;opacity:.23;
+  transition:translate 95ms ease-out,scale .18s ease,opacity .16s ease;
+}
+.pointer-orbit.over-link {scale:1.5;opacity:.4;background:color-mix(in srgb,currentColor 7%,transparent)}
+.pointer-orbit[hidden] {display:none;transition:none}
+.pointer-wave {width:48px;height:48px;margin:-24px;animation:pointer-spread .46s ease-out forwards}
+@keyframes pointer-spread {from {scale:.2;opacity:.55} to {scale:1.25;opacity:0}}
